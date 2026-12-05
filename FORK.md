@@ -2,7 +2,7 @@
 
 ## Layout and provenance
 
-- `project/` remains the upstream Gradle build (JDK 25, Gradle 9.8.2); core modules target Java 8, the Quarkus extension Java 25.
+- `project/` remains the upstream Gradle build (JDK 25, Gradle 9.9.3); core modules target Java 8, the Quarkus extension Java 25.
 - `project/jimmer-quarkus/{runtime,deployment,integration-tests}` contains the extension.
 - Extension history was imported with `git subtree add` **without squashing**, from
   `sleepkqq/quarkus-jimmer-extension` after release `1.14.1`.
@@ -19,13 +19,23 @@
 - Release `1.0.4` preserves nullable JSON types in update-returning `VALUES` sources.
   The renderer prefers column metadata and falls back to `Dialect.getJsonSqlType()`
   (`jsonb` for PostgreSQL), since the JDBC `PGobject` class alone is not a SQL type name.
-- Kotlin 2.4.21, KSP 2.3.12 and compiler-testing 0.14.0 are aligned across the build.
+- The processor build uses Kotlin 2.4.21, KSP 2.3.12 and compiler-testing 0.14.0 for its Java 8 test target.
 - All published modules, including the Quarkus runtime/deployment pair and BOM, share
   `com.github.sleepkqq.jimmer` and the version in `project/gradle.properties`.
 - The repository remains a GitHub fork of `babyfish-ct/jimmer`; upstream history and
   existing fork branches remain available.
 
 ## Migrate a consumer
+
+### Dependency maintenance in 1.2.8
+
+The Quarkus extension uses the 3.40.2 LTS platform, and the build uses Gradle
+9.9.3 with Kotlin 2.4.21. The isolated Quarkus consumer verifies the published
+processor with KSP 2.3.15. Upgrade the Quarkus BOM and Gradle plugin together
+and keep the fork's runtime, extension and code generators at one version.
+
+The ORM continues to target Java 8. This release also updates packages within the
+existing Java 8-compatible lines and refreshes the database and client tooling.
 
 ### Mutable specification properties in 1.2.7
 
@@ -500,14 +510,14 @@ Release 1.0.5 includes this correction; 1.0.4 does not.
 
 ### Coordinates
 
-For version `1.2.7`, replace
+For version `1.2.8`, replace
 `com.github.sleepkqq.quarkus-jimmer-extension:quarkus-jimmer:1.14.1` with
-`com.github.sleepkqq.jimmer:quarkus-jimmer:1.2.7`. Replace every direct
-`org.babyfish.jimmer:*` dependency with `com.github.sleepkqq.jimmer:*:1.2.7`, including
+`com.github.sleepkqq.jimmer:quarkus-jimmer:1.2.8`. Replace every direct
+`org.babyfish.jimmer:*` dependency with `com.github.sleepkqq.jimmer:*:1.2.8`, including
 `jimmer-apt`, `jimmer-ksp` and `jimmer-bom`. Keep Maven Central and add
 `https://jitpack.io`; no credentials or tokens are required. Packages and configuration
 keys are unchanged. Kotlin consumers use the KSP plugin compatible with their compiler;
-compatibility is tested with Kotlin 2.4.21 and KSP 2.3.12. Verify the tagged artifacts and
+compatibility is tested with Kotlin 2.4.21 and KSP 2.3.15. Verify the tagged artifacts and
 the public-only consumer against anonymous JitPack before publishing the GitHub release.
 A tag alone does not establish artifact availability.
 
