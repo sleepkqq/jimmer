@@ -1,6 +1,12 @@
 # Skill refresh evidence
 
-## 2026-12-05 refresh for 1.2.8 (current)
+## 2026-12-05 refresh for 1.3.0 (current)
+
+Quarkus guidance covers the 4.0.1 platform, Jackson 3.3, Kotlin 2.5.0 and KSP 2.3.15.
+The extension documents its Java 25 target, the legacy ORM's Java 8 target and native
+metadata for weak joins and Jimmer DTOs. The upstream `dev` baseline is `730c23e60`.
+
+## 2026-12-05 refresh for 1.2.8
 
 The toolkit now tracks fork 1.2.8. The Quarkus compatibility guidance reflects
 Quarkus 3.40.2, Kotlin 2.4.21 and Gradle 9.9.3. The isolated consumer uses

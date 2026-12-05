@@ -5,11 +5,11 @@
 ## sleepkqq fork
 
 This fork includes the full Jimmer ORM and [Quarkus integration](project/jimmer-quarkus/README.md)
-in one Gradle build. Version **1.2.8** is based on upstream `dev` at
-[`5ed2a810b`](https://github.com/babyfish-ct/jimmer/commit/5ed2a810b), including belovaf's fixes.
+in one Gradle build. Version **1.3.0** includes upstream `dev` through
+[`730c23e60`](https://github.com/babyfish-ct/jimmer/commit/730c23e60), including belovaf's fixes.
 All modules are published anonymously through [JitPack](https://jitpack.io/#sleepkqq/jimmer)
-under `com.github.sleepkqq.jimmer`, with a single shared version; the immutable `1.2.8` tag is
-verified available from anonymous JitPack.
+under `com.github.sleepkqq.jimmer`, with a single shared version. Use the `1.3.0` release tag
+with Quarkus 4.0.1.
 
 ```kotlin
 repositories {
@@ -17,9 +17,9 @@ repositories {
     maven("https://jitpack.io")
 }
 dependencies {
-    implementation("com.github.sleepkqq.jimmer:quarkus-jimmer:1.2.8")
-    annotationProcessor("com.github.sleepkqq.jimmer:jimmer-apt:1.2.8")
-    // Kotlin: ksp("com.github.sleepkqq.jimmer:jimmer-ksp:1.2.8")
+    implementation("com.github.sleepkqq.jimmer:quarkus-jimmer:1.3.0")
+    annotationProcessor("com.github.sleepkqq.jimmer:jimmer-apt:1.3.0")
+    // Kotlin: ksp("com.github.sleepkqq.jimmer:jimmer-ksp:1.3.0")
 }
 ```
 

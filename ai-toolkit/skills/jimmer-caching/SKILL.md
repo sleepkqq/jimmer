@@ -50,7 +50,7 @@ Use the installed provider's `CacheFactory`/`KCacheFactory` and `ChainCacheBuild
 
 ## Fork: root queries can read the object cache
 
-Upstream object caches serve ID loads and association/fetcher hydration, never ordinary root queries. The `sleepkqq/jimmer` fork (current `1.2.8`) adds **object-cache admission**: SQL selects the rows (ID skeleton, membership, order, paging, filters, FKs), the cache supplies entity content. Read [object-cache admission](references/object-cache-admission.md) before reasoning about a fork query that returns stale-looking values or unexpectedly skips columns.
+Upstream object caches serve ID loads and association/fetcher hydration, never ordinary root queries. The `sleepkqq/jimmer` fork adds **object-cache admission**: SQL selects the rows (ID skeleton, membership, order, paging, filters, FKs), the cache supplies entity content. Read [object-cache admission](references/object-cache-admission.md) before reasoning about a fork query that returns stale-looking values or unexpectedly skips columns.
 
 | Fork situation | Behavior |
 |---|---|
@@ -83,7 +83,7 @@ Cost model: multi-view multiplies entries per key by the number of distinct filt
 - Before v0.12.4, ID-only references built while deserializing a cached graph inside an active draft context (`produce`, save, interceptors) could retain that context's drafts, so reshaping or reusing the cached object later failed (#1274). Upgrade instead of copying cached objects defensively.
 - v0.12.4 parses `SINGLE_TABLE` binlog rows into the concrete subtype from the discriminator and ignores sibling-subtype columns (#1516); a missing/unmapped discriminator or an unknown column is an error. On older versions polymorphic CDC events could not be deserialized correctly.
 - With `BINLOG_ONLY`, out-of-band SQL still needs CDC; your own bulk update of a cached type reads ids through `UPDATE ... RETURNING` and a bulk delete adds one id select (see the invalidation path). Inspect `QueryReason` rather than reviving deprecated transaction triggers.
-- Redis tier: helper binders (`RedisValueBinder`, tracking variants) handle serialization via the provided `ObjectMapper` — entity types must stay Jackson-serializable.
+- Redis tier: helper binders (`RedisValueBinder`, tracking variants) serialize entities through the Quarkus 4 Jackson `JsonMapper`.
 
 ## Sources
 

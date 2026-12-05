@@ -27,7 +27,9 @@ dependencies {
 }
 ```
 
-Current fork release: `1.2.8` (JitPack, no credentials; a tag alone does not prove the artifacts were built). It contains every v0.12.4 code change (only the upstream version-bump commits are absent). Do not mix upstream `org.babyfish.jimmer` artifacts with the fork's runtime/processors. Match the Kotlin compiler, KSP plugin, Quarkus platform and JDK to the fork's compatibility/build metadata (1.2.8 is tested with Kotlin 2.4.21, KSP 2.3.15 and Quarkus 3.40.2; the Quarkus extension targets JDK 25 while core modules stay on Java 8) rather than copying fixed versions from an example. Inspect the resolved runtime **and processor** dependency graphs after migration.
+Fork release `1.3.0` uses Quarkus 4.0.1, Kotlin 2.5.0 and KSP 2.3.15. The extension targets Java 25 and the core modules target Java 8. Resolve all fork modules from JitPack and check the runtime and processor dependency graphs for one shared fork version.
+
+Import the Quarkus BOM as a Gradle `platform` so the extension's Jackson 3.3 and Kotlin 2.5 BOMs can take effect. On Quarkus 4, use the CDI `JsonMapper` and `JsonMapperBuilderCustomizer`. Native builds register Java and Kotlin weak-join lambdas and the Jimmer DTO interfaces.
 
 ## Differences From Spring Boot
 

@@ -28,13 +28,17 @@
 
 ## Migrate a consumer
 
-### Quarkus 4 migration
+### Quarkus 4 migration in 1.3.0
 
 Use the Quarkus 4.0.1 BOM and Gradle plugin together. The extension exports the Jackson
 3.3 and Kotlin 2.5 BOMs. Import the Quarkus BOM as a Gradle `platform` to let those versions
 resolve. The REST integration uses Quarkus's CDI `JsonMapper`. Migrate custom mapper beans and
 customizers to `JsonMapper` and `JsonMapperBuilderCustomizer`. Keep APT and KSP aligned with
 the extension when regenerating Jimmer types.
+
+Native builds register the declaring methods and class resources for Java and Kotlin weak-join
+lambdas, along with the Jimmer `Input`, `View` and `Dto` hierarchy. The Quarkus extension targets
+Java 25 and the ORM continues to target Java 8.
 
 ### Dependency maintenance in 1.2.8
 
@@ -519,14 +523,14 @@ Release 1.0.5 includes this correction; 1.0.4 does not.
 
 ### Coordinates
 
-For version `1.2.8`, replace
+For version `1.3.0`, replace
 `com.github.sleepkqq.quarkus-jimmer-extension:quarkus-jimmer:1.14.1` with
-`com.github.sleepkqq.jimmer:quarkus-jimmer:1.2.8`. Replace every direct
-`org.babyfish.jimmer:*` dependency with `com.github.sleepkqq.jimmer:*:1.2.8`, including
+`com.github.sleepkqq.jimmer:quarkus-jimmer:1.3.0`. Replace every direct
+`org.babyfish.jimmer:*` dependency with `com.github.sleepkqq.jimmer:*:1.3.0`, including
 `jimmer-apt`, `jimmer-ksp` and `jimmer-bom`. Keep Maven Central and add
 `https://jitpack.io`; no credentials or tokens are required. Packages and configuration
 keys are unchanged. Kotlin consumers use the KSP plugin compatible with their compiler;
-compatibility is tested with Kotlin 2.4.21 and KSP 2.3.15. Verify the tagged artifacts and
+compatibility is tested with Kotlin 2.5.0 and KSP 2.3.15. Verify the tagged artifacts and
 the public-only consumer against anonymous JitPack before publishing the GitHub release.
 A tag alone does not establish artifact availability.
 
