@@ -12,8 +12,8 @@ redisson = "3.32.0"
 h2 = "2.5.252"
 intellijAnnotations = "12.0"
 jackson2 = "2.15.4"
-jackson3 = "3.2.4"
-jacksonAnnotations = "2.22"
+jackson3 = "3.1.8"
+jacksonAnnotations = "2.21"
 jakartaValidation = "3.0.2"
 javapoet = "1.13.0"
 javaxValidation = "2.0.1.Final"
@@ -75,7 +75,6 @@ jackson2-databind = { group = "com.fasterxml.jackson.core", name = "jackson-data
 jackson2-datatype-jsr310 = { group = "com.fasterxml.jackson.datatype", name = "jackson-datatype-jsr310", version.ref = "jackson2" }
 jackson2-module-kotlin = { group = "com.fasterxml.jackson.module", name = "jackson-module-kotlin", version.ref = "jackson2" }
 
-jackson3-bom = { group = "tools.jackson", name = "jackson-bom", version.ref = "jackson3" }
 jackson3-core = { group = "tools.jackson.core", name = "jackson-core", version.ref = "jackson3" }
 jackson3-databind = { group = "tools.jackson.core", name = "jackson-databind", version.ref = "jackson3" }
 jackson3-module-kotlin = { group = "tools.jackson.module", name = "jackson-module-kotlin", version.ref = "jackson3" }
