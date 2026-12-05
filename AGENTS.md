@@ -22,7 +22,7 @@ Release history, migration notes and compatibility live in [FORK.md](FORK.md).
 
 | Path | Contents |
 |---|---|
-| `project/` | Gradle 9.8.2 build (JDK 25). Conventions in `project/buildSrc/src/main/kotlin/org/babyfish/jimmer/`. |
+| `project/` | Gradle 9.9.3 build (JDK 25). Conventions in `project/buildSrc/src/main/kotlin/org/babyfish/jimmer/`. |
 | `project/jimmer-core`, `jimmer-core-kotlin` | Immutable model, metadata, drafts, Jackson integration. |
 | `project/jimmer-sql`, `jimmer-sql-kotlin` | SQL DSL, query AST (`ast/impl/query`), save pipeline (`ast/impl/mutation`), fetchers/loaders, caches, dialects, runtime. |
 | `project/jimmer-apt`, `jimmer-ksp`, `jimmer-dto-compiler` | Java/Kotlin code generation and the shared DTO language compiler. |

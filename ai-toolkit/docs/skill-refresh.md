@@ -1,6 +1,12 @@
 # Skill refresh evidence
 
-## 2026-10-31 refresh for 1.2.7 (current)
+## 2026-12-05 refresh for 1.2.8 (current)
+
+The toolkit now tracks fork 1.2.8. The Quarkus compatibility guidance reflects
+Quarkus 3.40.2, Kotlin 2.4.21, KSP 2.3.15 and Gradle 9.9.3. The cache and DTO
+guides retain the contracts from 1.2.7.
+
+## 2026-10-31 refresh for 1.2.7
 
 Tracks `sleepkqq/jimmer` **1.2.7**, on the same upstream `dev` base as 1.2.6
 (`5ed2a810b`).
