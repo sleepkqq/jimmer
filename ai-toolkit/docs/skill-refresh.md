@@ -3,8 +3,8 @@
 ## 2026-12-05 refresh for 1.2.8 (current)
 
 The toolkit now tracks fork 1.2.8. The Quarkus compatibility guidance reflects
-Quarkus 3.40.2, Kotlin 2.4.21, KSP 2.3.15 and Gradle 9.9.3. The cache and DTO
-guides retain the contracts from 1.2.7.
+Quarkus 3.40.2, Kotlin 2.4.21 and Gradle 9.9.3. The isolated consumer uses
+KSP 2.3.15, while the fork's processor tests use KSP 2.3.12.
 
 ## 2026-10-31 refresh for 1.2.7
 

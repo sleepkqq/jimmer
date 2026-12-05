@@ -19,7 +19,7 @@
 - Release `1.0.4` preserves nullable JSON types in update-returning `VALUES` sources.
   The renderer prefers column metadata and falls back to `Dialect.getJsonSqlType()`
   (`jsonb` for PostgreSQL), since the JDBC `PGobject` class alone is not a SQL type name.
-- The build uses Kotlin 2.4.21 and KSP 2.3.15. Compiler tests use compiler-testing 0.14.0 for their Java 8 target.
+- The processor build uses Kotlin 2.4.21, KSP 2.3.12 and compiler-testing 0.14.0 for its Java 8 test target.
 - All published modules, including the Quarkus runtime/deployment pair and BOM, share
   `com.github.sleepkqq.jimmer` and the version in `project/gradle.properties`.
 - The repository remains a GitHub fork of `babyfish-ct/jimmer`; upstream history and
@@ -29,10 +29,10 @@
 
 ### Dependency maintenance in 1.2.8
 
-The Quarkus extension uses the 3.40.2 LTS platform. The build uses Gradle 9.9.3
-and KSP 2.3.15 with Kotlin 2.4.21. KSP 2.3.14 fixed the parallel-processing
-regression introduced in 2.3.13. Upgrade the Quarkus BOM and Gradle plugin
-together and keep the fork's runtime, extension and code generators at one version.
+The Quarkus extension uses the 3.40.2 LTS platform, and the build uses Gradle
+9.9.3 with Kotlin 2.4.21. The isolated Quarkus consumer verifies the published
+processor with KSP 2.3.15. Upgrade the Quarkus BOM and Gradle plugin together
+and keep the fork's runtime, extension and code generators at one version.
 
 The ORM continues to target Java 8. This release also updates packages within the
 existing Java 8-compatible lines and refreshes the database and client tooling.
