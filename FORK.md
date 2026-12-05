@@ -19,7 +19,7 @@
 - Release `1.0.4` preserves nullable JSON types in update-returning `VALUES` sources.
   The renderer prefers column metadata and falls back to `Dialect.getJsonSqlType()`
   (`jsonb` for PostgreSQL), since the JDBC `PGobject` class alone is not a SQL type name.
-- Kotlin 2.4.21, KSP 2.3.15 and compiler-testing 0.15.0 are aligned across the build.
+- The build uses Kotlin 2.4.21 and KSP 2.3.15. Compiler tests use compiler-testing 0.14.0 for their Java 8 target.
 - All published modules, including the Quarkus runtime/deployment pair and BOM, share
   `com.github.sleepkqq.jimmer` and the version in `project/gradle.properties`.
 - The repository remains a GitHub fork of `babyfish-ct/jimmer`; upstream history and
