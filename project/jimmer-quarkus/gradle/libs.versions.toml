@@ -1,5 +1,5 @@
 [versions]
-quarkus = "3.40.1.1"
+quarkus = "3.40.2"
 testcontainers = "2.0.5"
 java-uuid-generator = "5.2.0"
 
