@@ -59,7 +59,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.sleepkqq.jimmer:quarkus-jimmer:1.1.4")
+    implementation("com.github.sleepkqq.jimmer:quarkus-jimmer:1.2.8")
 
     // Java projects
     annotationProcessor("com.github.sleepkqq.jimmer:jimmer-apt:1.1.4")
@@ -76,7 +76,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.sleepkqq.jimmer:quarkus-jimmer:1.1.4'
+    implementation 'com.github.sleepkqq.jimmer:quarkus-jimmer:1.2.8'
     annotationProcessor 'com.github.sleepkqq.jimmer:jimmer-apt:1.1.4'
 }
 ```
