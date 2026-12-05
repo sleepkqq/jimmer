@@ -13,8 +13,8 @@ import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import io.netty.handler.codec.http.HttpHeaderValues;
 import io.quarkiverse.jimmer.it.Constant;
@@ -43,7 +43,7 @@ public class TestResourceTestCase {
     UserRoleRepository userRoleRepository;
 
     @Inject
-    ObjectMapper objectMapper;
+    JsonMapper objectMapper;
 
     @Test
     void testRepository() {
@@ -62,7 +62,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Pagination.of(0, 1));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -82,7 +82,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Pagination.of(0, 1));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -102,7 +102,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Pagination.of(0, 1));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -123,7 +123,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Pagination.of(0, 1));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -225,7 +225,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Arrays.asList(1, 2));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -244,7 +244,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Arrays.asList(1, 2));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -264,7 +264,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Arrays.asList(1, 2));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -282,7 +282,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Arrays.asList(1, 2));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -360,7 +360,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Pagination.of(0, 1));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -381,7 +381,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Pagination.of(0, 1));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -403,7 +403,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Pagination.of(0, 1));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -425,7 +425,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Pagination.of(0, 1));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -446,7 +446,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Pagination.of(0, 1));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -497,7 +497,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(userRole);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -526,7 +526,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(userRole);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -555,7 +555,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(userRole);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -584,7 +584,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(userRole);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -613,7 +613,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(userRole);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -641,7 +641,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(userRole);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -675,7 +675,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(List.of(userRole1, userRole2));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -711,7 +711,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(List.of(userRole1, userRole2));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -751,7 +751,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(List.of(userRole1, userRole2));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -778,7 +778,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(userRole);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -819,7 +819,7 @@ public class TestResourceTestCase {
         });
         try {
             body = objectMapper.writeValueAsString(userRole);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -842,7 +842,7 @@ public class TestResourceTestCase {
         ids.add(7L);
         try {
             body = objectMapper.writeValueAsString(ids);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -901,7 +901,7 @@ public class TestResourceTestCase {
         Pagination pagination = new Pagination(0, 1);
         try {
             body = objectMapper.writeValueAsString(pagination);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -925,7 +925,7 @@ public class TestResourceTestCase {
         Pagination pagination = new Pagination(0, 1);
         try {
             body = objectMapper.writeValueAsString(pagination);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -949,7 +949,7 @@ public class TestResourceTestCase {
         Pagination pagination = new Pagination(0, 1);
         try {
             body = objectMapper.writeValueAsString(pagination);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()
@@ -983,7 +983,7 @@ public class TestResourceTestCase {
         String body;
         try {
             body = objectMapper.writeValueAsString(Arrays.asList(1, 2));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         Response response = given()

@@ -12,8 +12,8 @@ redisson = "3.32.0"
 h2 = "2.5.252"
 intellijAnnotations = "12.0"
 jackson2 = "2.15.4"
-jackson3 = "3.0.4"
-jacksonAnnotations = "2.21"
+jackson3 = "3.3.0"
+jacksonAnnotations = "2.23"
 jakartaValidation = "3.0.2"
 javapoet = "1.13.0"
 javaxValidation = "2.0.1.Final"
@@ -21,9 +21,10 @@ jetbrainsAnnotations = "26.1.0"
 jspecify = "1.0.1"
 junit = "5.14.4"
 kafka = "3.9.2"
+kotlin = "2.5.0"
 kotlinpoet = "2.4.0"
-ksp = "2.3.12"
-kspTest = "0.14.0"
+ksp = "2.3.15"
+kspTest = "0.16.0"
 lombok = "1.18.48"
 mapstruct = "1.6.3"
 mysql = "8.0.33"
@@ -74,6 +75,7 @@ jackson2-databind = { group = "com.fasterxml.jackson.core", name = "jackson-data
 jackson2-datatype-jsr310 = { group = "com.fasterxml.jackson.datatype", name = "jackson-datatype-jsr310", version.ref = "jackson2" }
 jackson2-module-kotlin = { group = "com.fasterxml.jackson.module", name = "jackson-module-kotlin", version.ref = "jackson2" }
 
+jackson3-bom = { group = "tools.jackson", name = "jackson-bom", version.ref = "jackson3" }
 jackson3-core = { group = "tools.jackson.core", name = "jackson-core", version.ref = "jackson3" }
 jackson3-databind = { group = "tools.jackson.core", name = "jackson-databind", version.ref = "jackson3" }
 jackson3-module-kotlin = { group = "tools.jackson.module", name = "jackson-module-kotlin", version.ref = "jackson3" }
@@ -93,6 +95,8 @@ junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform
 
 kafka-connect-api = { group = "org.apache.kafka", name = "connect-api", version.ref = "kafka" }
 
+kotlin-bom = { group = "org.jetbrains.kotlin", name = "kotlin-bom", version.ref = "kotlin" }
+kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect" }
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test" }

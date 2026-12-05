@@ -16,5 +16,5 @@ dependencies {
 
 	annotationProcessor(quarkusLibs.quarkus.extension.processor)
 
-	testImplementation(quarkusLibs.quarkus.junit5.internal)
+	testImplementation(quarkusLibs.quarkus.junit.internal)
 }

@@ -9,6 +9,8 @@ quarkusExtension {
 
 dependencies {
 	api(platform(quarkusLibs.quarkus.bom))
+	api(platform(libs.jackson3.bom))
+	api(platform(libs.kotlin.bom))
 
 	api(quarkusLibs.quarkus.arc)
 	api(quarkusLibs.quarkus.agroal)

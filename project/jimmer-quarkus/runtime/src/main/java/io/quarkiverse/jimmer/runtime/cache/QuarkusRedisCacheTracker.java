@@ -21,9 +21,6 @@ import org.babyfish.jimmer.sql.cache.spi.AbstractCacheTracker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.CollectionType;
-
 import io.quarkus.redis.datasource.RedisDataSource;
 import io.quarkus.redis.datasource.pubsub.PubSubCommands;
 import io.vertx.core.json.Json;
@@ -31,6 +28,8 @@ import io.vertx.redis.client.Command;
 import io.vertx.redis.client.Redis;
 import io.vertx.redis.client.RedisConnection;
 import io.vertx.redis.client.Request;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.CollectionType;
 
 /**
  * {@link CacheTracker} on plain Redis PUB/SUB via the Quarkus Redis (Vert.x) client — cross-instance
@@ -45,7 +44,7 @@ public class QuarkusRedisCacheTracker extends AbstractCacheTracker implements Au
 
     private static final String CHANNEL = "_quarkus_jimmer_:invalidate";
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final JsonMapper MAPPER = new JsonMapper();
 
     private final UUID trackerId = UUID.randomUUID();
 

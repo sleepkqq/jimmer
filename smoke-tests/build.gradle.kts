@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
     id("com.google.devtools.ksp") version "2.3.15"
     alias(quarkusLibs.plugins.quarkus)
 }
@@ -37,7 +37,7 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation(enforcedPlatform(quarkusLibs.quarkus.bom))
+    implementation(platform(quarkusLibs.quarkus.bom))
     implementation("com.github.sleepkqq.jimmer:quarkus-jimmer:$forkVersion")
     annotationProcessor("com.github.sleepkqq.jimmer:jimmer-apt:$forkVersion")
     kspTest("com.github.sleepkqq.jimmer:jimmer-ksp:$forkVersion")
@@ -48,7 +48,7 @@ dependencies {
     implementation(quarkusLibs.quarkus.redis.client)
     implementation(quarkusLibs.quarkus.caffeine)
     runtimeOnly(quarkusLibs.quarkus.jdbc.postgresql)
-    testImplementation(quarkusLibs.quarkus.junit5)
+    testImplementation(quarkusLibs.quarkus.junit)
     testImplementation(quarkusLibs.rest.assured)
     testImplementation(quarkusLibs.testcontainers)
     testImplementation(quarkusLibs.testcontainers.junit)

@@ -1,5 +1,5 @@
 [versions]
-quarkus = "3.40.2"
+quarkus = "4.0.1"
 testcontainers = "2.0.5"
 java-uuid-generator = "5.2.0"
 
@@ -43,8 +43,8 @@ java-uuid-generator = { module = "com.fasterxml.uuid:java-uuid-generator", versi
 graalvm-nativeimage = { module = "org.graalvm.sdk:nativeimage" }
 
 # Test
-quarkus-junit5 = { module = "io.quarkus:quarkus-junit5" }
-quarkus-junit5-internal = { module = "io.quarkus:quarkus-junit5-internal" }
+quarkus-junit = { module = "io.quarkus:quarkus-junit" }
+quarkus-junit-internal = { module = "io.quarkus:quarkus-junit-internal" }
 rest-assured = { module = "io.rest-assured:rest-assured" }
 testcontainers = { module = "org.testcontainers:testcontainers", version.ref = "testcontainers" }
 testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter", version.ref = "testcontainers" }

@@ -2,7 +2,7 @@ package io.quarkiverse.jimmer.deployment;
 
 import java.beans.Introspector;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import java.lang.invoke.LambdaMetafactory;
 import java.nio.file.Files;
 import java.sql.Connection;
 import java.util.*;
@@ -14,6 +14,7 @@ import jakarta.inject.Singleton;
 import jakarta.ws.rs.Priorities;
 
 import org.babyfish.jimmer.Draft;
+import org.babyfish.jimmer.Dto;
 import org.babyfish.jimmer.Input;
 import org.babyfish.jimmer.View;
 import org.babyfish.jimmer.error.ClientExceptionMetadata;
@@ -64,6 +65,7 @@ import org.babyfish.jimmer.sql.meta.UUIDIdGenerator;
 import io.quarkiverse.jimmer.runtime.generator.UUIDv7IdGenerator;
 import com.fasterxml.uuid.impl.TimeBasedEpochGenerator;
 import org.babyfish.jimmer.sql.ast.table.Table;
+import org.babyfish.jimmer.sql.ast.table.WeakJoin;
 import org.babyfish.jimmer.sql.TransientResolver;
 import org.babyfish.jimmer.sql.TypedTransientResolver;
 import org.babyfish.jimmer.sql.cache.PropCacheInvalidator;
@@ -81,6 +83,8 @@ import org.babyfish.jimmer.sql.filter.ShardingCacheableFilter;
 import org.babyfish.jimmer.sql.filter.ShardingFilter;
 import org.babyfish.jimmer.sql.fetcher.Fetcher;
 import org.babyfish.jimmer.sql.kt.KSqlClient;
+import org.babyfish.jimmer.sql.kt.ast.table.KPropsWeakJoinFun;
+import org.babyfish.jimmer.sql.kt.ast.table.KWeakJoinFun;
 import org.babyfish.jimmer.sql.kt.cfg.KCustomizer;
 import org.babyfish.jimmer.sql.kt.cfg.KInitializer;
 import org.babyfish.jimmer.sql.kt.filter.KFilter;
@@ -89,6 +93,11 @@ import org.babyfish.jimmer.sql.kt.filter.KShardingFilter;
 import org.babyfish.jimmer.sql.kt.filter.KAssociationIntegrityAssuranceFilter;
 import org.jboss.jandex.*;
 import org.jboss.logging.Logger;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.Handle;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
 
 import io.quarkiverse.jimmer.deployment.bytecode.JimmerRepositoryFactory;
 import io.quarkiverse.jimmer.runtime.*;
@@ -131,13 +140,13 @@ import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.annotations.*;
 import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.*;
-import io.quarkus.deployment.builditem.nativeimage.LambdaCapturingTypeBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.LambdaReflectionBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageProxyDefinitionBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
-import io.quarkus.deployment.builditem.nativeimage.ReflectiveHierarchyIgnoreWarningBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildItem;
 import io.quarkus.deployment.logging.LoggingSetupBuildItem;
+import io.quarkus.deployment.pkg.steps.NativeOrNativeSourcesBuild;
 import io.quarkus.deployment.util.JandexUtil;
 import io.quarkus.gizmo.ClassOutput;
 import io.quarkus.resteasy.reactive.spi.ExceptionMapperBuildItem;
@@ -152,6 +161,9 @@ final class JimmerProcessor {
     private static final Logger log = Logger.getLogger(JimmerProcessor.class);
 
     private static final String FEATURE = "jimmer";
+
+    private static final Set<String> WEAK_JOIN_FUNCTIONS = Set.of(
+            WeakJoin.class.getName(), KWeakJoinFun.class.getName(), KPropsWeakJoinFun.class.getName());
 
     private static final String JIMMER_CONTAINER_BEAN_NAME_PREFIX = "jimmer_container_";
 
@@ -216,10 +228,8 @@ final class JimmerProcessor {
     }
 
     @BuildStep
-    ReflectiveHierarchyIgnoreWarningBuildItem ignoreJackson3ReflectionWarnings() {
-        // Jimmer bundles Jackson 3 support classes in the same artifacts as the Jackson 2 runtime used by Quarkus.
-        // When Quarkus scans Jackson 2 annotations, it can reach those unused Jackson 3 signatures and warn.
-        return new ReflectiveHierarchyIgnoreWarningBuildItem(dotName -> dotName.toString().startsWith("tools.jackson."));
+    AdditionalIndexedClassesBuildItem indexJimmerDtoContracts() {
+        return new AdditionalIndexedClassesBuildItem(Input.class.getName(), View.class.getName(), Dto.class.getName());
     }
 
     @BuildStep
@@ -302,26 +312,18 @@ final class JimmerProcessor {
      * Jimmer translates weak-join lambdas into SQL at runtime: it extracts the
      * SerializedLambda via the synthetic writeReplace method and re-reads the byte code
      * of the lambda's declaring class (SerializedLambda#getImplClass) with ASM. In a
-     * native image both steps fail unless the declaring class is registered as a
-     * lambda-capturing type for serialization and its .class file is kept as a resource,
+     * native image both steps fail unless the lambda has reflection metadata
+     * and its declaring .class file is kept as a resource,
      * which surfaces as "The argument `weakJoinFun` must be lambda".
      */
-    @BuildStep
+    @BuildStep(onlyIf = NativeOrNativeSourcesBuild.class)
     void registerWeakJoinLambdaClasses(ApplicationArchivesBuildItem applicationArchives,
             BuildProducer<NativeImageResourceBuildItem> nativeResources,
-            BuildProducer<LambdaCapturingTypeBuildItem> lambdaCapturingTypes) {
-        byte[][] markers = new byte[][] {
-                "KWeakJoinFun".getBytes(StandardCharsets.UTF_8),
-                "KPropsWeakJoinFun".getBytes(StandardCharsets.UTF_8),
-                "org/babyfish/jimmer/sql/ast/table/WeakJoin".getBytes(StandardCharsets.UTF_8)
-        };
+            BuildProducer<LambdaReflectionBuildItem> lambdaReflection) {
         Set<String> registered = new HashSet<>();
         for (ApplicationArchive archive : applicationArchives.getAllArchives()) {
             archive.accept(tree -> tree.walk(visit -> {
                 String relativePath = visit.getRelativePath("/");
-                // Only user code can declare weak-join lambdas; Jimmer's own classes merely
-                // reference the marker types in their signatures and would be registered as
-                // lambda-capturing for nothing (GraalVM warns per class).
                 if (!relativePath.endsWith(".class")
                         || relativePath.startsWith("org/babyfish/jimmer/")
                         || !registered.add(relativePath)) {
@@ -333,29 +335,59 @@ final class JimmerProcessor {
                 } catch (IOException ex) {
                     return;
                 }
-                if (containsAnyMarker(bytes, markers)) {
+                Set<LambdaReflectionBuildItem> lambdas = weakJoinLambdaRegistrations(bytes);
+                if (!lambdas.isEmpty()) {
                     nativeResources.produce(new NativeImageResourceBuildItem(relativePath));
-                    String className = relativePath
-                            .substring(0, relativePath.length() - ".class".length())
-                            .replace('/', '.');
-                    lambdaCapturingTypes.produce(new LambdaCapturingTypeBuildItem(className));
+                    lambdas.forEach(lambdaReflection::produce);
                 }
             }));
         }
     }
 
-    private static boolean containsAnyMarker(byte[] bytes, byte[][] markers) {
-        for (byte[] marker : markers) {
-            outer: for (int i = 0; i <= bytes.length - marker.length; i++) {
-                for (int j = 0; j < marker.length; j++) {
-                    if (bytes[i + j] != marker[j]) {
-                        continue outer;
-                    }
+    static Set<LambdaReflectionBuildItem> weakJoinLambdaRegistrations(byte[] bytes) {
+        Set<LambdaReflectionBuildItem> registrations = new HashSet<>();
+        ClassReader reader = new ClassReader(bytes);
+        String declaringClass = reader.getClassName().replace('/', '.');
+        reader.accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature,
+                    String[] exceptions) {
+                if (name.equals("$deserializeLambda$")) {
+                    return null;
                 }
-                return true;
+                return new MethodVisitor(Opcodes.ASM9) {
+                    @Override
+                    public void visitInvokeDynamicInsn(String invokedName, String invokedDescriptor, Handle bootstrap,
+                            Object... bootstrapArguments) {
+                        if (!bootstrap.getOwner().equals("java/lang/invoke/LambdaMetafactory")
+                                || !bootstrap.getName().equals("altMetafactory")) {
+                            return;
+                        }
+                        String target = org.objectweb.asm.Type.getReturnType(invokedDescriptor).getClassName();
+                        if (!WEAK_JOIN_FUNCTIONS.contains(target)) {
+                            return;
+                        }
+                        String[] parameters = Arrays.stream(org.objectweb.asm.Type.getArgumentTypes(descriptor))
+                                .map(org.objectweb.asm.Type::getClassName)
+                                .toArray(String[]::new);
+                        List<String> interfaces = new ArrayList<>();
+                        interfaces.add(target);
+                        int flags = (int) bootstrapArguments[3];
+                        if ((flags & LambdaMetafactory.FLAG_MARKERS) != 0) {
+                            int count = (int) bootstrapArguments[4];
+                            for (int i = 0; i < count; i++) {
+                                interfaces.add(((org.objectweb.asm.Type) bootstrapArguments[5 + i]).getClassName());
+                            }
+                        }
+                        registrations.add(LambdaReflectionBuildItem.builder(declaringClass, name)
+                                .parameterTypes(parameters)
+                                .interfaces(interfaces.toArray(String[]::new))
+                                .build());
+                    }
+                };
             }
-        }
-        return false;
+        }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        return registrations;
     }
 
     @BuildStep

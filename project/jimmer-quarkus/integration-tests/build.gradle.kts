@@ -17,7 +17,7 @@ tasks.test {
 }
 
 dependencies {
-	implementation(enforcedPlatform(quarkusLibs.quarkus.bom))
+	implementation(platform(quarkusLibs.quarkus.bom))
 
 	implementation(quarkusLibs.quarkus.rest)
 	implementation(quarkusLibs.quarkus.rest.jackson)
@@ -35,7 +35,7 @@ dependencies {
 	// would compile with no Jimmer codegen.
 	kspTest(projects.jimmerKsp)
 
-	testImplementation(quarkusLibs.quarkus.junit5)
+	testImplementation(quarkusLibs.quarkus.junit)
 	testImplementation(quarkusLibs.rest.assured)
 	testImplementation(quarkusLibs.testcontainers)
 	testImplementation(quarkusLibs.testcontainers.junit)

@@ -30,7 +30,7 @@ import site.addzero.ddlgenerator.core.model.AutoDdlSchema
 import site.addzero.ddlgenerator.dialect.h2.H2AutoDdlDialect
 
 @OptIn(ExperimentalCompilerApi::class)
-class AssociationKeyCompilerTest : AbstractKspTest() {
+class AssociationKeyCompilerTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
 
@@ -406,9 +406,6 @@ class AssociationKeyCompilerTest : AbstractKspTest() {
             jvmTarget = requireNotNull(System.getProperty("jimmer.test.jvmTarget")) {
                 "Missing jimmer.test.jvmTarget; run the DDL tests through Gradle"
             }
-            languageVersion = "2.1"
-            apiVersion = "2.1"
-            kotlincArguments = listOf("-Xskip-metadata-version-check")
             verbose = false
             messageOutputStream = messages
             useKsp2()

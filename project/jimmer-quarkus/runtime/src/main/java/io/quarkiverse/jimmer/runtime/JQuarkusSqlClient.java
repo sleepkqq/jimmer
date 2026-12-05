@@ -46,7 +46,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import org.babyfish.jimmer.jackson.codec.JsonCodec;
 
@@ -131,7 +131,7 @@ class JQuarkusSqlClient extends JLazyInitializationSqlClient implements SqlClien
         DialectDetector dialectDetector = getOptionalBean(DialectDetector.class);
         Executor executor = getOptionalBean(Executor.class);
         SqlFormatter sqlFormatter = getOptionalBean(SqlFormatter.class);
-        ObjectMapper objectMapper = getOptionalBean(ObjectMapper.class);
+        JsonMapper objectMapper = getOptionalBean(JsonMapper.class);
         CacheFactory cacheFactory = getOptionalBean(CacheFactory.class);
         CacheOperator cacheOperator = getOptionalBean(CacheOperator.class, dataSourceName);
         MicroServiceExchange exchange = getOptionalBean(MicroServiceExchange.class);

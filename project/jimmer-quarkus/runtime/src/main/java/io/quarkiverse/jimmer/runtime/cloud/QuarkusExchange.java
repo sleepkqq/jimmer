@@ -13,20 +13,19 @@ import org.babyfish.jimmer.sql.ast.tuple.Tuple2;
 import org.babyfish.jimmer.sql.fetcher.Fetcher;
 import org.babyfish.jimmer.sql.runtime.MicroServiceExchange;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
-
 import io.quarkus.rest.client.reactive.QuarkusRestClientBuilder;
 import io.quarkus.restclient.config.RestClientsConfig;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.TypeFactory;
 
 @ApplicationScoped
 public class QuarkusExchange implements MicroServiceExchange {
 
-    private final ObjectMapper objectMapper;
+    private final JsonMapper objectMapper;
 
     private final RestClientsConfig restClientsConfig;
 
-    public QuarkusExchange(ObjectMapper objectMapper, RestClientsConfig restClientsConfig) {
+    public QuarkusExchange(JsonMapper objectMapper, RestClientsConfig restClientsConfig) {
         this.objectMapper = objectMapper;
         this.restClientsConfig = restClientsConfig;
     }

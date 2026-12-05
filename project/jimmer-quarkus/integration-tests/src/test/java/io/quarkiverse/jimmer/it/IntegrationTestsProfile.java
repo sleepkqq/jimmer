@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import io.quarkus.test.junit.QuarkusTestProfile;
 
@@ -14,7 +14,7 @@ public class IntegrationTestsProfile implements QuarkusTestProfile {
 
     @Override
     public Map<String, String> getConfigOverrides() {
-        ObjectMapper objectMapper = new ObjectMapper();
+        JsonMapper objectMapper = new JsonMapper();
         List<Map<String, List<String>>> securities = new ArrayList<>();
         Map<String, List<String>> security = new HashMap<>();
         security.put("tenantHeader", List.of("1"));
@@ -23,7 +23,7 @@ public class IntegrationTestsProfile implements QuarkusTestProfile {
         String securitiesJson;
         try {
             securitiesJson = objectMapper.writeValueAsString(securities);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
         return Map.ofEntries(

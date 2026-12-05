@@ -3,6 +3,14 @@ plugins {
     `dokka-convention`
 }
 
+// The compiler test harness runs on the build JDK and still emits Java 8 bytecode for fixtures.
+configurations.testCompileClasspath {
+    attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 17)
+}
+configurations.testRuntimeClasspath {
+    attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 17)
+}
+
 dependencies {
     implementation(libs.kotlin.stdlib)
     implementation(projects.jimmerCore)

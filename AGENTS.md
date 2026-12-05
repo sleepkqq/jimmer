@@ -43,7 +43,7 @@ Run Gradle from `project/`:
 ```bash
 ./gradlew :jimmer-sql:test --tests 'org.babyfish.jimmer.sql.query.SubQueryGlobalFilterTest'
 ./gradlew :jimmer-sql-kotlin:test --tests '*VirtualPredicateTest'
-./gradlew :jimmer-ksp:test :jimmer-dto-compiler:test   # jimmer-apt has no tests; its output is compiled via jimmer-sql-test
+./gradlew :jimmer-apt:test :jimmer-ksp:test :jimmer-dto-compiler:test
 ./gradlew :jimmer-quarkus:integration-tests:test
 ```
 
@@ -149,6 +149,10 @@ commit, never before, and a cache error never fails the commit. Load
 the full invariant list and known debt.
 
 ## Consumers and releases
+
+The Quarkus 4 extension uses its CDI Jackson 3 `JsonMapper` for HTTP and registers
+`ImmutableModuleV3` through Quarkus Jackson. Native weak joins need reflection metadata for
+the method declaring each lambda and its class bytes as a resource for Jimmer's SQL translation.
 
 All consumer artifacts — SQL, Kotlin, APT/KSP processors, Quarkus runtime/deployment — must
 resolve to one released fork version; check the resolved dependency tree, since a catalog's SQL

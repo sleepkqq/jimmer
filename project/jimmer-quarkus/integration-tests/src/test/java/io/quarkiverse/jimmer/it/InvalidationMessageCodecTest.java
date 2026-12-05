@@ -9,7 +9,7 @@ import java.util.UUID;
 import org.babyfish.jimmer.sql.cache.CacheTracker;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import io.quarkiverse.jimmer.it.entity.Book;
 import io.quarkiverse.jimmer.runtime.cache.QuarkusRedisCacheTracker;
@@ -21,7 +21,7 @@ import io.quarkiverse.jimmer.runtime.cache.QuarkusRedisCacheTracker;
  */
 class InvalidationMessageCodecTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final JsonMapper mapper = new JsonMapper();
 
     @Test
     void roundTripsObjectInvalidationWithTypedIds() throws Exception {

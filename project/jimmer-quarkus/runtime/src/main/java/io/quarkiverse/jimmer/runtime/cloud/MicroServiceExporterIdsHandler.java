@@ -7,10 +7,6 @@ import org.babyfish.jimmer.runtime.ImmutableSpi;
 import org.babyfish.jimmer.sql.fetcher.Fetcher;
 import org.babyfish.jimmer.sql.fetcher.compiler.FetcherCompiler;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.type.CollectionType;
-import com.fasterxml.jackson.databind.type.SimpleType;
-
 import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.ManagedContext;
@@ -30,19 +26,8 @@ class MicroServiceExporterIdsHandler extends AbstractMicroServiceExporterHandler
 
         Fetcher<?> fetcher = FetcherCompiler.compile(fetcherStr, Thread.currentThread().getContextClassLoader());
         Class<?> idType = fetcher.getImmutableType().getIdProp().getElementClass();
-        List<?> ids = null;
-        try {
-            ids = objectMapper.readValue(
-                    idArrStr,
-                    CollectionType.construct(
-                            List.class,
-                            null,
-                            null,
-                            null,
-                            SimpleType.constructUnsafe(Classes.boxTypeOf(idType))));
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        List<?> ids = objectMapper.readValue(idArrStr,
+                objectMapper.getTypeFactory().constructCollectionType(List.class, Classes.boxTypeOf(idType)));
 
         List<ImmutableSpi> result = exporter.findByIds(ids, fetcher);
 

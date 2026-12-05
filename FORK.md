@@ -19,13 +19,22 @@
 - Release `1.0.4` preserves nullable JSON types in update-returning `VALUES` sources.
   The renderer prefers column metadata and falls back to `Dialect.getJsonSqlType()`
   (`jsonb` for PostgreSQL), since the JDBC `PGobject` class alone is not a SQL type name.
-- The processor build uses Kotlin 2.4.21, KSP 2.3.12 and compiler-testing 0.14.0 for its Java 8 test target.
+- The processor build uses Kotlin 2.5.0, KSP 2.3.15 and compiler-testing 0.16.0. The test
+  harness needs Java 17 or newer and compiles the processor fixtures for Java 8.
 - All published modules, including the Quarkus runtime/deployment pair and BOM, share
   `com.github.sleepkqq.jimmer` and the version in `project/gradle.properties`.
 - The repository remains a GitHub fork of `babyfish-ct/jimmer`; upstream history and
   existing fork branches remain available.
 
 ## Migrate a consumer
+
+### Quarkus 4 migration
+
+Use the Quarkus 4.0.1 BOM and Gradle plugin together. The extension exports the Jackson
+3.3 and Kotlin 2.5 BOMs. Import the Quarkus BOM as a Gradle `platform` to let those versions
+resolve. The REST integration uses Quarkus's CDI `JsonMapper`. Migrate custom mapper beans and
+customizers to `JsonMapper` and `JsonMapperBuilderCustomizer`. Keep APT and KSP aligned with
+the extension when regenerating Jimmer types.
 
 ### Dependency maintenance in 1.2.8
 

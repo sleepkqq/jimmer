@@ -1,20 +1,15 @@
 package io.quarkiverse.jimmer.it.config.jsonmapping;
 
-import java.io.IOException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.node.MissingNode;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.MissingNode;
-
-class AuthUserDeserializer extends JsonDeserializer<AuthUser> {
+class AuthUserDeserializer extends ValueDeserializer<AuthUser> {
     @Override
-    public AuthUser deserialize(JsonParser jsonParser, DeserializationContext deserializationContext)
-            throws IOException {
-        ObjectMapper mapper = (ObjectMapper) jsonParser.getCodec();
-        JsonNode jsonNode = mapper.readTree(jsonParser);
+    public AuthUser deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) {
+        JsonNode jsonNode = deserializationContext.readTree(jsonParser);
         String authorities = readJsonNode(jsonNode, "authorities").asText();
         JsonNode passwordNode = readJsonNode(jsonNode, "password");
         String username = readJsonNode(jsonNode, "username").asText();

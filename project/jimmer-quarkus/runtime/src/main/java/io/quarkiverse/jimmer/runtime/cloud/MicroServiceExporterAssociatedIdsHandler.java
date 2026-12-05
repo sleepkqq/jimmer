@@ -9,10 +9,6 @@ import org.babyfish.jimmer.sql.ast.tuple.Tuple2;
 import org.babyfish.jimmer.sql.fetcher.Fetcher;
 import org.babyfish.jimmer.sql.fetcher.compiler.FetcherCompiler;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.type.CollectionType;
-import com.fasterxml.jackson.databind.type.SimpleType;
-
 import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.ManagedContext;
@@ -34,19 +30,8 @@ class MicroServiceExporterAssociatedIdsHandler extends AbstractMicroServiceExpor
         Fetcher<?> fetcher = FetcherCompiler.compile(fetcherStr, Thread.currentThread().getContextClassLoader());
         ImmutableProp immutableProp = fetcher.getImmutableType().getProp(prop);
         Class<?> targetIdType = immutableProp.getTargetType().getIdProp().getElementClass();
-        List<?> targetIds = null;
-        try {
-            targetIds = objectMapper.readValue(
-                    targetIdArrStr,
-                    CollectionType.construct(
-                            List.class,
-                            null,
-                            null,
-                            null,
-                            SimpleType.constructUnsafe(Classes.boxTypeOf(targetIdType))));
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        List<?> targetIds = objectMapper.readValue(targetIdArrStr,
+                objectMapper.getTypeFactory().constructCollectionType(List.class, Classes.boxTypeOf(targetIdType)));
 
         List<Tuple2<Object, ImmutableSpi>> result = exporter.findByAssociatedIds(immutableProp, targetIds, fetcher);
 

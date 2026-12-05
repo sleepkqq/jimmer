@@ -18,9 +18,9 @@ import org.jetbrains.annotations.Nullable;
 
 import io.quarkus.redis.datasource.RedisDataSource;
 import io.quarkus.redis.datasource.value.ValueCommands;
-import io.vertx.mutiny.redis.client.Command;
 import io.vertx.mutiny.redis.client.Redis;
-import io.vertx.mutiny.redis.client.Request;
+import io.vertx.redis.client.Command;
+import io.vertx.redis.client.Request;
 
 /**
  * Redis tier of the Jimmer object/reference cache on the Quarkus Redis (Vert.x) client.

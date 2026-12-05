@@ -57,8 +57,8 @@ Preserve fork coordinates, Kotlin/KSP versions and Quarkus build compatibility. 
 | File | What stays fork |
 |---|---|
 | `project/gradle.properties` | the fork `group=com.github.sleepkqq.jimmer` and the fork `version=` (read the current line, do not copy it from here). Upstream ships `group=org.babyfish.jimmer`, `version=0.12.4`; never take either. |
-| `project/gradle/libs.versions.toml` | `ksp = "2.3.12"`, `kspTest = "0.14.0"` (FORK.md: KSP 2.3.12, compiler-testing 0.14.0). Upstream still carries `ksp = "2.1.20-2.0.0"`, `kspTest = "0.7.1"`. Take every other upstream catalog entry. |
-| `project/buildSrc/build.gradle.kts` | `api("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")`. |
+| `project/gradle/libs.versions.toml` | Keep the fork's Kotlin, KSP, compiler-testing and Jackson 3 versions documented in `FORK.md`. Review other version changes for Java 8 compatibility in the ORM. |
+| `project/buildSrc/build.gradle.kts` | `api(libs.kotlin.gradle.plugin)` selects the fork's Kotlin version. |
 | `project/settings.gradle.kts` | the three `jimmer-quarkus:*` includes, their `projectDir` remaps, and the `quarkusLibs` catalog fed from `jimmer-quarkus/gradle/libs.versions.toml`. Add upstream's new modules alongside, never instead. |
 | `project/buildSrc/src/main/kotlin/org/babyfish/jimmer/publish-convention.gradle.kts` | fork group, `https://github.com/sleepkqq/jimmer` url/scm. |
 | `project/jimmer-quarkus/`, `.github/workflows/ci.yml`, `jitpack.yml`, `scripts/verify-publication.py`, `smoke-tests/`, `FORK.md`, `README.md`, `ai-toolkit/` | fork-only; upstream has no `ci.yml` at all. Conflicts here are always "keep fork". |

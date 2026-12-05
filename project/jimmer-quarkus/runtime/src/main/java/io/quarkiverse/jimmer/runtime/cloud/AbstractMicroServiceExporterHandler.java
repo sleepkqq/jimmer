@@ -11,19 +11,18 @@ import org.babyfish.jimmer.sql.JSqlClient;
 import org.babyfish.jimmer.sql.runtime.MicroServiceExporter;
 import org.jboss.logging.Logger;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import io.vertx.core.Handler;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.http.HttpServerResponse;
 import io.vertx.ext.web.RoutingContext;
+import tools.jackson.databind.json.JsonMapper;
 
 public abstract class AbstractMicroServiceExporterHandler implements Handler<RoutingContext> {
 
     private static final Logger log = Logger.getLogger(AbstractMicroServiceExporterHandler.class);
 
-    protected ObjectMapper objectMapper;
+    protected JsonMapper objectMapper;
 
     protected MicroServiceExporter exporter;
 
@@ -47,7 +46,7 @@ public abstract class AbstractMicroServiceExporterHandler implements Handler<Rou
             jSqlClient = jSqlClientInstance.get();
         }
 
-        Instance<ObjectMapper> objectMapperInstance = CDI.current().select(ObjectMapper.class,
+        Instance<JsonMapper> objectMapperInstance = CDI.current().select(JsonMapper.class,
                 Default.Literal.INSTANCE);
 
         if (objectMapperInstance.isUnsatisfied()) {

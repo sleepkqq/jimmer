@@ -28,7 +28,7 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCompilerApi::class)
 @RunWith(Parameterized::class)
-class KotlinComputedPropertyDdlTest(private val kind: String) : AbstractKspTest() {
+class KotlinComputedPropertyDdlTest(private val kind: String) {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
 
@@ -123,10 +123,6 @@ class KotlinComputedPropertyDdlTest(private val kind: String) : AbstractKspTest(
         val messages = ByteArrayOutputStream()
         val compilation = KotlinCompilation().apply {
             jvmTarget = requireNotNull(System.getProperty("jimmer.test.jvmTarget"))
-            // 编译测试工具使用 Kotlin 2.1，不能从传递依赖的新版标准库推断语言版本。
-            languageVersion = "2.1"
-            apiVersion = "2.1"
-            kotlincArguments = listOf("-Xskip-metadata-version-check")
             useKsp2()
             inheritClassPath = true
             verbose = false
