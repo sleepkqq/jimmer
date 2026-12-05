@@ -31,10 +31,13 @@
 ### Quarkus 4 migration in 1.3.0
 
 Use the Quarkus 4.0.1 BOM and Gradle plugin together. The extension exports the Jackson
-3.3 and Kotlin 2.5 BOMs. Import the Quarkus BOM as a Gradle `platform` to let those versions
+3.2 and Kotlin 2.5 BOMs. Import the Quarkus BOM as a Gradle `platform` to let those versions
 resolve. The REST integration uses Quarkus's CDI `JsonMapper`. Migrate custom mapper beans and
 customizers to `JsonMapper` and `JsonMapperBuilderCustomizer`. Keep APT and KSP aligned with
 the extension when regenerating Jimmer types.
+
+Quarkus 4.0.1 native substitutions reference `OptionalHandlerFactory.CLASS_DOM_DOCUMENT`.
+Keep the Jackson 3.2 BOM until the Quarkus substitution supports Jackson 3.3.
 
 Native builds register the declaring methods and class resources for Java and Kotlin weak-join
 lambdas, along with the Jimmer `Input`, `View` and `Dto` hierarchy. The Quarkus extension targets

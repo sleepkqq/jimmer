@@ -29,7 +29,7 @@ dependencies {
 
 Fork release `1.3.0` uses Quarkus 4.0.1, Kotlin 2.5.0 and KSP 2.3.15. The extension targets Java 25 and the core modules target Java 8. Resolve all fork modules from JitPack and check the runtime and processor dependency graphs for one shared fork version.
 
-Import the Quarkus BOM as a Gradle `platform` so the extension's Jackson 3.3 and Kotlin 2.5 BOMs can take effect. On Quarkus 4, use the CDI `JsonMapper` and `JsonMapperBuilderCustomizer`. Native builds register Java and Kotlin weak-join lambdas and the Jimmer DTO interfaces.
+Import the Quarkus BOM as a Gradle `platform` so the extension's Jackson 3.2 and Kotlin 2.5 BOMs can take effect. On Quarkus 4, use the CDI `JsonMapper` and `JsonMapperBuilderCustomizer`. Native builds register Java and Kotlin weak-join lambdas and the Jimmer DTO interfaces.
 
 ## Differences From Spring Boot
 
