@@ -1,6 +1,11 @@
 # Skill refresh evidence
 
-## 2026-12-05 refresh for 1.3.0 (current)
+## 2026-12-12 refresh for 1.3.1 (current)
+
+Documented when an exact first-page total can be inferred and when SQL still includes
+a count. Updated the Kotlin and Quarkus compatibility references.
+
+## 2026-12-05 refresh for 1.3.0
 
 Quarkus guidance covers the 4.0.1 platform, its managed Jackson 3.1, Kotlin 2.5.0 and KSP 2.3.15.
 The extension documents its Java 25 target, the legacy ORM's Java 8 target and native

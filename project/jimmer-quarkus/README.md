@@ -36,6 +36,7 @@ configuration that makes it work:
 <!-- versions:start -->
 | Extension | Quarkus  | Jimmer    | Kotlin  | JDK  |
 |-----------|----------|-----------|---------|------|
+| `1.3.1`   | `4.0.1`  | fork `1.3.1` | `2.5.0` | `25` |
 | `1.3.0`   | `4.0.1`  | fork `1.3.0` | `2.5.0` | `25` |
 | `1.2.8`   | `3.40.2`   | fork `1.2.8` | `2.4.21` | `25` |
 | `1.2.7`   | `3.40.1.1` | fork `1.2.7` | `2.4.21` | `25` |
@@ -60,12 +61,12 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.sleepkqq.jimmer:quarkus-jimmer:1.3.0")
+    implementation("com.github.sleepkqq.jimmer:quarkus-jimmer:1.3.1")
 
     // Java projects
-    annotationProcessor("com.github.sleepkqq.jimmer:jimmer-apt:1.3.0")
+    annotationProcessor("com.github.sleepkqq.jimmer:jimmer-apt:1.3.1")
     // Kotlin projects (KSP)
-    // ksp("com.github.sleepkqq.jimmer:jimmer-ksp:1.3.0")
+    // ksp("com.github.sleepkqq.jimmer:jimmer-ksp:1.3.1")
 }
 ```
 
@@ -77,8 +78,8 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.sleepkqq.jimmer:quarkus-jimmer:1.3.0'
-    annotationProcessor 'com.github.sleepkqq.jimmer:jimmer-apt:1.3.0'
+    implementation 'com.github.sleepkqq.jimmer:quarkus-jimmer:1.3.1'
+    annotationProcessor 'com.github.sleepkqq.jimmer:jimmer-apt:1.3.1'
 }
 ```
 

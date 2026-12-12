@@ -22,7 +22,7 @@ Nullability via Kotlin `T?`, not annotations.
 
 ## KSP setup
 
-Use a KSP2 version compatible with the Kotlin compiler. Fork release 1.3.0 is tested with Kotlin 2.5.0 and KSP 2.3.15. Runtime and `jimmer-ksp` must use the same release and coordinates. Register `.dto` files as KSP inputs in every module that owns them so DTO-only edits regenerate the affected classes:
+Use a KSP2 version compatible with the Kotlin compiler. Fork release 1.3.1 is tested with Kotlin 2.5.0 and KSP 2.3.15. Runtime and `jimmer-ksp` must use the same release and coordinates. Register `.dto` files as KSP inputs in every module that owns them so DTO-only edits regenerate the affected classes:
 
 ```kotlin
 import com.google.devtools.ksp.gradle.KspAATask

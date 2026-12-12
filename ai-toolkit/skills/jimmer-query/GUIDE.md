@@ -114,6 +114,11 @@ sqlClient.createQuery(DomainObject::class) {
 
 ## Streaming and pagination checks
 
+Page indexes start at zero. From 1.3.1, ordinary `fetchPage(0, size)` queries
+read data first and skip the count if fewer than `size` rows match. A full page
+still requires an exact count. Use a stable transaction snapshot when the result
+and count must agree across concurrent writes.
+
 Close streams with Java try-with-resources or Kotlin `use`; do not return an open JDBC stream after the service transaction closes. Driver fetch size is a hint, not a bound on total memory for arbitrary shapes. Test early close. Use a unique order tie-breaker for page/slice; handle empty filters deliberately (skipping a null predicate differs from `IS NULL`).
 
 Sources: [query usage/streaming](https://babyfish-ct.github.io/jimmer-doc/docs/query/usage), [LikePattern](https://github.com/sleepkqq/jimmer/blob/main/project/jimmer-sql/src/main/java/org/babyfish/jimmer/sql/ast/impl/LikePattern.java), [base queries](https://babyfish-ct.github.io/jimmer-doc/docs/query/base-query), [implicit subqueries](https://babyfish-ct.github.io/jimmer-doc/docs/query/implicit-subquery).

@@ -1,6 +1,6 @@
 # Quarkus cache lifecycle — unified fork
 
-Applies to `com.github.sleepkqq.jimmer:quarkus-jimmer` (checked at `1.3.0`), implemented in `sleepkqq/jimmer/project/jimmer-quarkus`.
+Applies to `com.github.sleepkqq.jimmer:quarkus-jimmer` (checked at `1.3.1`), implemented in `sleepkqq/jimmer/project/jimmer-quarkus`.
 
 ## Declarative setup
 

@@ -28,6 +28,26 @@
 
 ## Migrate a consumer
 
+### Exact totals for short first pages in 1.3.1
+
+Java and Kotlin `fetchPage(0, size)` read the limited result first for ordinary
+queries. If the page is empty or shorter than the requested size, its length is
+the exact total. A full page still requires the count, now after the data query.
+Custom page factories keep the same page number, size and query metadata.
+
+Later pages, row locks, distinct or grouped queries, aggregates, base tables
+and reselected queries keep the count-first path. As before, use a transaction
+with a stable snapshot if concurrent writes must be invisible between statements.
+Update SQL-order assertions when moving from 1.3.0 to 1.3.1. No schema or
+model changes are required.
+
+### Reversed page offsets in 1.3.1
+
+Paging an explicitly reversed query keeps its existing sort order and offset.
+The shared Java and Kotlin path also keeps offsets as 64-bit values when it
+reads a page from the other end of the sort order. This fixes the Java path
+in 1.3.0 and preserves the Kotlin result for already reversed queries.
+
 ### Quarkus 4 migration in 1.3.0
 
 Use the Quarkus 4.0.1 BOM and Gradle plugin together. Import the Quarkus BOM as a Gradle
@@ -526,10 +546,10 @@ Release 1.0.5 includes this correction; 1.0.4 does not.
 
 ### Coordinates
 
-For version `1.3.0`, replace
+For version `1.3.1`, replace
 `com.github.sleepkqq.quarkus-jimmer-extension:quarkus-jimmer:1.14.1` with
-`com.github.sleepkqq.jimmer:quarkus-jimmer:1.3.0`. Replace every direct
-`org.babyfish.jimmer:*` dependency with `com.github.sleepkqq.jimmer:*:1.3.0`, including
+`com.github.sleepkqq.jimmer:quarkus-jimmer:1.3.1`. Replace every direct
+`org.babyfish.jimmer:*` dependency with `com.github.sleepkqq.jimmer:*:1.3.1`, including
 `jimmer-apt`, `jimmer-ksp` and `jimmer-bom`. Keep Maven Central and add
 `https://jitpack.io`; no credentials or tokens are required. Packages and configuration
 keys are unchanged. Kotlin consumers use the KSP plugin compatible with their compiler;

@@ -71,11 +71,14 @@ Legacy transaction triggers can force select-before-delete (`CANNOT_DELETE_DIREC
 
 | Need | API | Cost |
 |---|---|---|
-| Page with exact total | `fetchPage(page, size)` | generally data + count, subject to empty/short-page optimizations |
+| Page with exact total | `fetchPage(page, size)` | one data query for an ordinary short first page, otherwise expect a count |
 | Infinite scroll / typeahead ("has more?") | `fetchSlice(limit, offset)` → `slice.isTail` | one query with `limit+1`, no count |
 | Existence only | query `exists()` (Java/Kotlin `ConfigurableRootQuery`) | `select 1 ... limit 1`, no count scan |
 
-Exact counts on search-as-you-type paths are wasted work — reach for `fetchSlice`.
+From 1.3.1, an ordinary full first page executes data then count. Later pages,
+locking queries, distinct, aggregate, grouped, base-table and reselected queries
+retain the count-first strategy. Include association fetches in your SQL budget.
+Use `fetchSlice` when you only need to know whether more rows exist.
 
 Deep pages (large offset): set `offset-optimizing-threshold` (config or `setOffsetOptimizingThreshold`) — past the threshold Jimmer rewrites the page query to an id-first plan instead of a raw offset scan. Pair with a product-level page-depth cap.
 
