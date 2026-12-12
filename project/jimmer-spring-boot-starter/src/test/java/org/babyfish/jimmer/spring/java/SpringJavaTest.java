@@ -280,11 +280,11 @@ public class SpringJavaTest extends AbstractTest {
         assertTransactionEvents();
         Page<Book> page = bookRepository.findAll(0, 10, BookProps.NAME.desc());
         assertSQLs(
-                "select count(1) from BOOK tb_1_",
                 "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID " +
                         "from BOOK tb_1_ " +
                         "order by tb_1_.NAME desc " +
-                        "limit ?"
+                        "limit ?",
+                "select count(1) from BOOK tb_1_"
         );
         Assertions.assertEquals(12, page.getTotalElements());
         Assertions.assertEquals(2, page.getTotalPages());
@@ -315,11 +315,11 @@ public class SpringJavaTest extends AbstractTest {
 
                 Page<Book> page = bookRepository.findAll(0, 10, BookProps.NAME.desc());
                 assertSQLs(
-                        "select count(1) from BOOK tb_1_",
                         "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID " +
                                 "from BOOK tb_1_ " +
                                 "order by tb_1_.NAME desc " +
-                                "limit ?"
+                                "limit ?",
+                        "select count(1) from BOOK tb_1_"
                 );
                 Assertions.assertEquals(12, page.getTotalElements());
                 Assertions.assertEquals(2, page.getTotalPages());
@@ -351,11 +351,11 @@ public class SpringJavaTest extends AbstractTest {
 
             Page<Book> page = bookRepository.findAll(0, 10, BookProps.NAME.desc());
             assertSQLs(
-                    "select count(1) from BOOK tb_1_",
                     "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID " +
                             "from BOOK tb_1_ " +
                             "order by tb_1_.NAME desc " +
-                            "limit ?"
+                            "limit ?",
+                    "select count(1) from BOOK tb_1_"
             );
             Assertions.assertEquals(12, page.getTotalElements());
             Assertions.assertEquals(2, page.getTotalPages());
@@ -389,11 +389,11 @@ public class SpringJavaTest extends AbstractTest {
         assertTransactionEvents();
         Page<Book> page = bookRepository.findAll(0, 10, sort);
         assertSQLs(
-                "select count(1) from BOOK tb_1_",
                 "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID " +
                         "from BOOK tb_1_ " +
                         "order by tb_1_.NAME asc, tb_1_.EDITION desc " +
-                        "limit ?"
+                        "limit ?",
+                "select count(1) from BOOK tb_1_"
         );
         Assertions.assertEquals(12, page.getTotalElements());
         Assertions.assertEquals(2, page.getTotalPages());
@@ -410,6 +410,23 @@ public class SpringJavaTest extends AbstractTest {
     }
 
     @Test
+    public void testShortSpringPage() {
+        Pageable pageable = PageRequest.of(0, 20, SortUtils.toSort(BookProps.NAME.desc()));
+        assertTransactionEvents();
+        Page<Book> page = bookRepository.findAll(pageable);
+        assertSQLs(
+                "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID " +
+                        "from BOOK tb_1_ " +
+                        "order by tb_1_.NAME desc " +
+                        "limit ?"
+        );
+        Assertions.assertEquals(12, page.getTotalElements());
+        Assertions.assertEquals(1, page.getTotalPages());
+        Assertions.assertEquals(pageable, page.getPageable());
+        assertTransactionEvents("connect");
+    }
+
+    @Test
     public void testBySpringPageable() {
 
         Pageable pageable = PageRequest.of(0, 10, SortUtils.toSort(BookProps.NAME.desc()));
@@ -417,11 +434,11 @@ public class SpringJavaTest extends AbstractTest {
         assertTransactionEvents();
         Page<Book> page = bookRepository.findAll(pageable);
         assertSQLs(
-                "select count(1) from BOOK tb_1_",
                 "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID " +
                         "from BOOK tb_1_ " +
                         "order by tb_1_.NAME desc " +
-                        "limit ?"
+                        "limit ?",
+                "select count(1) from BOOK tb_1_"
         );
         Assertions.assertEquals(12, page.getTotalElements());
         Assertions.assertEquals(2, page.getTotalPages());
@@ -510,11 +527,6 @@ public class SpringJavaTest extends AbstractTest {
                 "O'REILLY"
         );
         assertSQLs(
-                "select count(1) " +
-                        "from BOOK tb_1_ " +
-                        "inner join BOOK_STORE tb_2_ on tb_1_.STORE_ID = tb_2_.ID " +
-                        "where tb_1_.NAME ilike ? " +
-                        "and tb_2_.NAME = ?",
                 "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE " +
                         "from BOOK tb_1_ " +
                         "inner join BOOK_STORE tb_2_ on tb_1_.STORE_ID = tb_2_.ID " +
@@ -525,7 +537,12 @@ public class SpringJavaTest extends AbstractTest {
                 "select tb_2_.BOOK_ID, tb_1_.ID, tb_1_.FIRST_NAME, tb_1_.LAST_NAME, tb_1_.GENDER " +
                         "from AUTHOR tb_1_ " +
                         "inner join BOOK_AUTHOR_MAPPING tb_2_ on tb_1_.ID = tb_2_.AUTHOR_ID " +
-                        "where tb_2_.BOOK_ID = any(?)"
+                        "where tb_2_.BOOK_ID = any(?)",
+                "select count(1) " +
+                        "from BOOK tb_1_ " +
+                        "inner join BOOK_STORE tb_2_ on tb_1_.STORE_ID = tb_2_.ID " +
+                        "where tb_1_.NAME ilike ? " +
+                        "and tb_2_.NAME = ?"
         );
         assertContent(
                 "[" +
@@ -583,8 +600,8 @@ public class SpringJavaTest extends AbstractTest {
                 null
         );
         assertSQLs(
-                "select count(1) from BOOK tb_1_ where tb_1_.NAME ilike ?",
-                "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID from BOOK tb_1_ where tb_1_.NAME ilike ? order by tb_1_.NAME asc, tb_1_.EDITION desc limit ?"
+                "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID from BOOK tb_1_ where tb_1_.NAME ilike ? order by tb_1_.NAME asc, tb_1_.EDITION desc limit ?",
+                "select count(1) from BOOK tb_1_ where tb_1_.NAME ilike ?"
         );
     }
 
@@ -598,16 +615,16 @@ public class SpringJavaTest extends AbstractTest {
                 "MANNING"
         );
         assertSQLs(
-                "select count(1) " +
-                        "from BOOK tb_1_ " +
-                        "inner join BOOK_STORE tb_2_ on tb_1_.STORE_ID = tb_2_.ID " +
-                        "where tb_2_.NAME = ?",
                 "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID " +
                         "from BOOK tb_1_ " +
                         "inner join BOOK_STORE tb_2_ on tb_1_.STORE_ID = tb_2_.ID " +
                         "where tb_2_.NAME = ? " +
                         "order by tb_1_.NAME asc, tb_1_.EDITION desc " +
-                        "limit ?"
+                        "limit ?",
+                "select count(1) " +
+                        "from BOOK tb_1_ " +
+                        "inner join BOOK_STORE tb_2_ on tb_1_.STORE_ID = tb_2_.ID " +
+                        "where tb_2_.NAME = ?"
         );
     }
 

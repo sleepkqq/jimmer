@@ -26,6 +26,49 @@ import java.util.UUID;
 public class PagingTest extends AbstractQueryTest {
 
     @Test
+    public void emptyFirstPage() {
+        BookTable book = BookTable.$;
+        anyAndExpect(
+                con -> getSqlClient().createQuery(book)
+                        .where(book.edition().eq(-1))
+                        .select(book.id())
+                        .fetchPage(0, 5, con),
+                ctx -> {
+                    ctx.sql("select tb_1_.ID from BOOK tb_1_ where tb_1_.EDITION = ? limit ?");
+                    ctx.variables(-1, 5);
+                    ctx.rows(rows -> {
+                        Assertions.assertTrue(rows.get(0).getRows().isEmpty());
+                        Assertions.assertEquals(0L, rows.get(0).getTotalRowCount());
+                        Assertions.assertEquals(0L, rows.get(0).getTotalPageCount());
+                    });
+                }
+        );
+    }
+
+    @Test
+    public void shortFirstPage() {
+        BookTable book = BookTable.$;
+        anyAndExpect(
+                con -> getSqlClient()
+                        .createQuery(book)
+                        .where(book.name().eq("Learning GraphQL"))
+                        .orderBy(book.edition())
+                        .select(book.edition())
+                        .fetchPage(0, 10, con),
+                ctx -> {
+                    ctx.sql("select tb_1_.EDITION from BOOK tb_1_ where tb_1_.NAME = ? " +
+                            "order by tb_1_.EDITION asc limit ?");
+                    ctx.variables("Learning GraphQL", 10);
+                    ctx.rows(rows -> {
+                        Assertions.assertEquals(Arrays.asList(1, 2, 3), rows.get(0).getRows());
+                        Assertions.assertEquals(3L, rows.get(0).getTotalRowCount());
+                        Assertions.assertEquals(1L, rows.get(0).getTotalPageCount());
+                    });
+                }
+        );
+    }
+
+    @Test
     public void testCountQuerySkipUnnecessaryJoinOfIgnoredOrderByClause() {
 
         ConfigurableRootQuery<BookTable, Book> query = getLambdaClient().createQuery(BookTable.class, (q, book) -> {
@@ -389,16 +432,16 @@ public class PagingTest extends AbstractQueryTest {
                         .fetchPage(0, 3, con, pageFactory),
                 ctx -> {
                     ctx.sql(
-                            "select count(1) " +
-                                    "from BOOK tb_1_ " +
-                                    "where tb_1_.NAME like ?"
-                    );
-                    ctx.statement(1).sql(
                             "select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID " +
                                     "from BOOK tb_1_ " +
                                     "where tb_1_.NAME like ? " +
                                     "order by tb_1_.NAME asc, tb_1_.EDITION desc " +
                                     "limit ?"
+                    );
+                    ctx.statement(1).sql(
+                            "select count(1) " +
+                                    "from BOOK tb_1_ " +
+                                    "where tb_1_.NAME like ?"
                     );
                     ctx.rows(it -> {
                         expect(

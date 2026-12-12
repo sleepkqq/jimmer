@@ -1395,19 +1395,9 @@ public class BaseQueryTest extends AbstractQueryTest {
                                 ).get_1().id().isNotNull()
                         )
                         .select(store.fetch(BookStoreFetcher.$.name()))
-                        .fetchPage(0, 10, con),
+                        .fetchPage(0, 2, con),
                 ctx -> {
                     ctx.sql(
-                            "select count(1) " +
-                                    "from BOOK_STORE tb_1_ " +
-                                    "inner join (" +
-                                    "--->select tb_3_.ID c1, tb_3_.STORE_ID c2 " +
-                                    "--->from BOOK tb_3_ " +
-                                    "--->where tb_3_.EDITION = ?" +
-                                    ") tb_2_ on tb_1_.ID = tb_2_.c2 " +
-                                    "where tb_2_.c1 is not null"
-                    );
-                    ctx.statement(1).sql(
                             "select tb_1_.ID, tb_1_.NAME " +
                                     "from BOOK_STORE tb_1_ " +
                                     "inner join (" +
@@ -1417,6 +1407,16 @@ public class BaseQueryTest extends AbstractQueryTest {
                                     ") tb_2_ on tb_1_.ID = tb_2_.c2 " +
                                     "where tb_2_.c1 is not null " +
                                     "limit ?"
+                    );
+                    ctx.statement(1).sql(
+                            "select count(1) " +
+                                    "from BOOK_STORE tb_1_ " +
+                                    "inner join (" +
+                                    "--->select tb_3_.ID c1, tb_3_.STORE_ID c2 " +
+                                    "--->from BOOK tb_3_ " +
+                                    "--->where tb_3_.EDITION = ?" +
+                                    ") tb_2_ on tb_1_.ID = tb_2_.c2 " +
+                                    "where tb_2_.c1 is not null"
                     );
                 }
         );

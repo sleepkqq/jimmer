@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -52,8 +52,8 @@ public class GlobalFilterTest extends AbstractQueryTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    public void testSelectedSubQueryFiltersSurvivePagination(boolean paged) {
+    @CsvSource({"false, 0", "true, 0", "false, 1", "false, 10"})
+    public void testSelectedSubQueryFiltersSurvivePagination(boolean countFirst, int pageSize) {
         JSqlClient client = getSqlClient(it -> it.addFilters(new Filter<PermissionTable>() {
             @Override
             public void filter(FilterArgs<PermissionTable> args) {
@@ -71,7 +71,12 @@ public class GlobalFilterTest extends AbstractQueryTest {
                 .select(role.id(), count);
 
         jdbc(con -> {
-            List<Tuple2<Long, Long>> rows = paged ? query.fetchPage(0, 10, con).getRows() : query.execute(con);
+            if (countFirst) {
+                Assertions.assertEquals(1L, query.fetchUnlimitedCount(con));
+            }
+            List<Tuple2<Long, Long>> rows = pageSize > 0 ?
+                    query.fetchPage(0, pageSize, con).getRows() :
+                    query.execute(con);
             Assertions.assertEquals(1, rows.size());
             // Permission 1000 is hidden by the user filter; 1001 is logically deleted.
             Assertions.assertEquals(new Tuple2<>(100L, 0L), rows.get(0));

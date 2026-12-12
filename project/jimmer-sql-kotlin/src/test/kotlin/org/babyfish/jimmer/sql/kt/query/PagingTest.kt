@@ -8,9 +8,69 @@ import org.babyfish.jimmer.sql.kt.ast.expression.sql
 import org.babyfish.jimmer.sql.kt.common.AbstractQueryTest
 import org.babyfish.jimmer.sql.kt.model.classic.book.*
 import org.babyfish.jimmer.sql.kt.model.classic.store.id
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PagingTest : AbstractQueryTest() {
+
+    @Test
+    fun emptyFirstPage() {
+        connectAndExpect({ con ->
+            sqlClient.createQuery(Book::class) {
+                where(table.edition eq -1)
+                select(table.id)
+            }.fetchPage(0, 5, con)
+        }) {
+            sql("select tb_1_.ID from BOOK tb_1_ where tb_1_.EDITION = ? limit ?")
+            variables(-1, 5)
+            row(0) {
+                assertEquals(0, it.rows.size)
+                assertEquals(0L, it.totalRowCount)
+                assertEquals(0L, it.totalPageCount)
+            }
+        }
+    }
+
+    @Test
+    fun shortFirstPage() {
+        connectAndExpect({ con ->
+            sqlClient.createQuery(Book::class) {
+                where(table.name eq "Learning GraphQL")
+                orderBy(table.edition.asc())
+                select(table.edition)
+            }.fetchPage(0, 10, con)
+        }) {
+            sql("select tb_1_.EDITION from BOOK tb_1_ where tb_1_.NAME = ? order by tb_1_.EDITION asc limit ?")
+            variables("Learning GraphQL", 10)
+            row(0) {
+                assertEquals(listOf(1, 2, 3), it.rows)
+                assertEquals(3L, it.totalRowCount)
+                assertEquals(1L, it.totalPageCount)
+            }
+        }
+    }
+
+    @Test
+    fun pageOnAlreadyReversedQuery() {
+        connectAndExpect({ con ->
+            sqlClient.createQuery(Book::class) {
+                where(table.name eq "Learning GraphQL")
+                orderBy(table.edition.asc())
+                select(table.edition)
+            }.setReverseSortOptimizationEnabled(true).reverseSorting()!!.fetchPage(1, 2, con)
+        }) {
+            sql("select count(1) from BOOK tb_1_ where tb_1_.NAME = ?")
+            statement(1).sql(
+                "select tb_1_.EDITION from BOOK tb_1_ where tb_1_.NAME = ? " +
+                    "/* reverse sorting optimization */ order by tb_1_.EDITION desc limit ? offset ?"
+            ).variables("Learning GraphQL", 2, 2L)
+            row(0) {
+                assertEquals(listOf(1), it.rows)
+                assertEquals(3L, it.totalRowCount)
+                assertEquals(2L, it.totalPageCount)
+            }
+        }
+    }
 
     @Test
     fun testPaging() {
@@ -42,17 +102,13 @@ class PagingTest : AbstractQueryTest() {
             }
         }) {
             sql(
-                """select count(1) 
-                    |from BOOK tb_1_ 
-                    |where tb_1_.NAME like ?""".trimMargin()
-            )
-            statement(1).sql(
                 """select tb_1_.ID, tb_1_.NAME, tb_1_.EDITION, tb_1_.PRICE, tb_1_.STORE_ID 
                     |from BOOK tb_1_ 
                     |where tb_1_.NAME like ? 
                     |order by tb_1_.NAME asc, tb_1_.EDITION desc 
                     |limit ?""".trimMargin()
             ).variables("%GraphQL%", 3)
+            statement(1).sql("select count(1) from BOOK tb_1_ where tb_1_.NAME like ?")
             row(0) {
                 expectJson(
                     """Page(
@@ -286,11 +342,6 @@ class PagingTest : AbstractQueryTest() {
             }.fetchPage(0, 3, it)
         }) {
             sql(
-                """select count(1) 
-                    |from BOOK tb_1_ 
-                    |where tb_1_.STORE_ID = ?""".trimMargin()
-            )
-            statement(1).sql(
                 """select 
                     |--->tb_1_.ID, 
                     |--->tb_1_.NAME 
@@ -299,6 +350,7 @@ class PagingTest : AbstractQueryTest() {
                     |order by tb_1_.NAME asc, tb_1_.EDITION desc 
                     |limit ?""".trimMargin()
             ).variables(1L, 3)
+            statement(1).sql("select count(1) from BOOK tb_1_ where tb_1_.STORE_ID = ?")
             rows(
                 """[{
                     |--->"rows":[

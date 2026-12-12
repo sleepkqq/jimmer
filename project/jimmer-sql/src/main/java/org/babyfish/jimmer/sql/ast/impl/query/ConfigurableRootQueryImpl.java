@@ -100,6 +100,12 @@ public class ConfigurableRootQueryImpl<T extends TableLike<?>, R>
             );
         }
 
+        if (pageIndex == 0 && pageSize > 0 && canInferFirstPageCount()) {
+            List<R> rows = limit(pageSize, 0).execute(con);
+            long total = rows.size() < pageSize ? rows.size() : fetchUnlimitedCount(con);
+            return pageFactory.create(rows, total, PageSource.of(0, pageSize, getMutableQuery()));
+        }
+
         long offset = (long) pageIndex * pageSize;
         if (offset > Long.MAX_VALUE - pageSize) {
             throw new IllegalArgumentException("offset is too big");
@@ -128,7 +134,7 @@ public class ConfigurableRootQueryImpl<T extends TableLike<?>, R>
         } else {
             reverseSortOptimization = getSqlClient().isReverseSortOptimizationEnabled();
         }
-        if (reverseSortOptimization && offset + pageSize / 2 > total / 2) {
+        if (reverseSortOptimization && !getData().reverseSorting && offset + pageSize / 2 > total / 2) {
             LOGGER.info("Enable reverse sorting optimization, all sorting behaviors will be reversed");
             reversedQuery = reverseSorting();
         }
@@ -136,7 +142,7 @@ public class ConfigurableRootQueryImpl<T extends TableLike<?>, R>
         List<R> rows;
         if (reversedQuery != null) {
             int limit;
-            long reversedOffset = (int) (total - offset - pageSize);
+            long reversedOffset = total - offset - pageSize;
             if (reversedOffset < 0) {
                 limit = pageSize + (int) reversedOffset;
                 reversedOffset = 0;
@@ -146,7 +152,10 @@ public class ConfigurableRootQueryImpl<T extends TableLike<?>, R>
             rows = reversedQuery
                     .limit(limit, reversedOffset)
                     .execute(con);
-            Collections.reverse(rows);
+            if (rows.size() > 1) {
+                rows = new ArrayList<>(rows);
+                Collections.reverse(rows);
+            }
         } else {
             rows = limit(pageSize, offset).execute(con);
         }
@@ -155,6 +164,17 @@ public class ConfigurableRootQueryImpl<T extends TableLike<?>, R>
                 total,
                 PageSource.of(pageIndex, pageSize, getMutableQuery())
         );
+    }
+
+    private boolean canInferFirstPageCount() {
+        TypedQueryData data = getData();
+        return data.forUpdate == null &&
+                data.oldSelections == null &&
+                !data.distinct &&
+                !data.withoutSortingAndPaging &&
+                !(getMutableQuery().getTable() instanceof BaseTable) &&
+                !getMutableQuery().isGroupByClauseUsed() &&
+                !hasAggregationSelection();
     }
 
     @Override

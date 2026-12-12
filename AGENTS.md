@@ -107,6 +107,10 @@ Version bumps and code-generation contract changes are declared in the commit th
 
 ## SQL correctness invariants
 
+- Share the Java and Kotlin pagination path. Infer the exact total only from an
+  eligible short first page. Preserve count-first semantics for locks and complex
+  query shapes, and test the order of statements as well as result metadata.
+
 - Render physical SQL types from getter/property metadata and the configured dialect. Runtime
   JDBC values can erase the distinction between `Instant` and `LocalDateTime`; never infer the
   database timestamp type solely from `java.sql.Timestamp`.
